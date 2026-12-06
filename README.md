@@ -15,8 +15,8 @@ the database, and gives expert users ready-made test queries and a SQL console.
      up automatically. Open `src/pawconnect/Main.java` and click *Run* above `main`.
    - **Eclipse:** File > Import > General > Existing Projects into Workspace > select the `PawConnect`
      folder. Right-click `src/pawconnect/Main.java` > Run As > Java Application.
-4. **Log in** with your MySQL password. Host, port, database and user are remembered in
-   `db.properties`; the password is never saved.
+4. **MySQL login:** put your MySQL user and password in `db.properties` (default `root` / `root`).
+   The app connects automatically; if that fails, a login window lets you correct the values.
 
 Requires Java 17 or newer (the project is configured for Java 23).
 

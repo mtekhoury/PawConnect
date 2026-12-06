@@ -26,8 +26,9 @@ import javax.swing.JTextField;
 import pawconnect.db.Database;
 
 /**
- * Asks for the MySQL connection details. Defaults come from db.properties in the project folder;
- * host/port/schema/user are remembered there, the password never is.
+ * MySQL connection details come from db.properties in the project folder (host, port, schema, user, password).
+ * On startup the app connects with those values directly; this window only appears if that fails.
+ * Values that work are saved back to db.properties.
  */
 public class LoginDialog extends JDialog {
 
@@ -48,6 +49,7 @@ public class LoginDialog extends JDialog {
         port.setText(p.getProperty("port", "3306"));
         schema.setText(p.getProperty("schema", "pawconnect"));
         user.setText(p.getProperty("user", "root"));
+        password.setText(p.getProperty("password", "").trim());
 
         JPanel banner = new JPanel(new BorderLayout());
         banner.setBackground(UI.RED);
@@ -92,7 +94,18 @@ public class LoginDialog extends JDialog {
         setLocationRelativeTo(null);
     }
 
+    /** Connects silently with db.properties; shows the window only if that fails. */
     public boolean showDialog() {
+        if (password.getPassword().length > 0) {
+            try {
+                Database.connect(host.getText().trim(), Integer.parseInt(port.getText().trim()),
+                        schema.getText().trim(), user.getText().trim(), new String(password.getPassword()));
+                return true;
+            } catch (Exception e) {
+                message.setText("<html><div style='width:280px'>" + Database.friendly(e).replace("\n", "<br>") + "</div></html>");
+                pack();
+            }
+        }
         setVisible(true);
         return connected;
     }
@@ -127,8 +140,9 @@ public class LoginDialog extends JDialog {
         p.setProperty("port", port.getText().trim());
         p.setProperty("schema", schema.getText().trim());
         p.setProperty("user", user.getText().trim());
+        p.setProperty("password", new String(password.getPassword()));
         try (OutputStream out = new FileOutputStream(CONFIG.toFile())) {
-            p.store(out, "PawConnect connection settings (password is never stored)");
+            p.store(out, "PawConnect MySQL connection settings");
         } catch (Exception ignored) { }
     }
 }
