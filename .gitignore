@@ -1,0 +1,8 @@
+# Build output
+bin/
+out/
+*.class
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
